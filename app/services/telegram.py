@@ -89,6 +89,11 @@ class TelegramClient:
         parse_mode: str | None = None,
         topic_id: int | None = None,
         disable_notification: bool = False,
+        # Video metadata
+        thumbnail_path: str | None = None,
+        duration: int | None = None,
+        width: int | None = None,
+        height: int | None = None,
     ) -> tuple[dict | None, ErrorInfo | None]:
         """
         Send a file to a chat.
@@ -115,6 +120,10 @@ class TelegramClient:
                 parse_mode=parse_mode,
                 topic_id=topic_id,
                 disable_notification=disable_notification,
+                thumbnail_path=thumbnail_path,
+                duration=duration,
+                width=width,
+                height=height,
             )
         elif file_category == "audio":
             return await self.send_audio(
@@ -144,8 +153,12 @@ class TelegramClient:
         topic_id: int | None = None,
         disable_notification: bool = False,
         supports_streaming: bool = True,
+        thumbnail_path: str | None = None,
+        duration: int | None = None,
+        width: int | None = None,
+        height: int | None = None,
     ) -> tuple[dict | None, ErrorInfo | None]:
-        """Send a video file."""
+        """Send a video file with optional metadata."""
         data: dict[str, Any] = {
             "chat_id": chat_id,
             "supports_streaming": supports_streaming,
@@ -158,10 +171,29 @@ class TelegramClient:
             data["parse_mode"] = parse_mode
         if topic_id:
             data["message_thread_id"] = topic_id
+        if duration is not None:
+            data["duration"] = duration
+        if width is not None:
+            data["width"] = width
+        if height is not None:
+            data["height"] = height
 
+        files: dict[str, tuple] = {}
         with open(file_path, "rb") as f:
-            files = {"video": (file_path.split("/")[-1], f)}
-            return await self._make_request("sendVideo", data=data, files=files)
+            video_content = f.read()
+            files["video"] = (file_path.split("/")[-1], video_content)
+
+        # Add thumbnail if provided
+        if thumbnail_path:
+            try:
+                with open(thumbnail_path, "rb") as f:
+                    thumbnail_content = f.read()
+                    files["thumbnail"] = ("thumbnail.jpg", thumbnail_content)
+            except Exception as e:
+                import logging
+                logging.warning(f"Failed to read thumbnail: {e}")
+
+        return await self._make_request("sendVideo", data=data, files=files)
 
     async def send_photo(
         self,

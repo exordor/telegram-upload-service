@@ -25,6 +25,12 @@ class UploadRequest(BaseModel):
         default=False,
         description="Send silently without notification"
     )
+    # Video metadata
+    thumbnail_url: str | None = Field(default=None, description="URL to download thumbnail from")
+    thumbnail_path: str | None = Field(default=None, description="Local path to thumbnail file")
+    duration: int | None = Field(default=None, description="Video duration in seconds")
+    width: int | None = Field(default=None, description="Video width in pixels")
+    height: int | None = Field(default=None, description="Video height in pixels")
 
 
 class AlbumRequest(BaseModel):
@@ -71,6 +77,13 @@ class UploadJob(BaseModel):
         default=None,
         description="Caption parsing mode"
     )
+
+    # Video metadata
+    thumbnail_url: str | None = Field(default=None, description="URL to download thumbnail from")
+    thumbnail_path: str | None = Field(default=None, description="Local path to thumbnail file")
+    duration: int | None = Field(default=None, description="Video duration in seconds")
+    width: int | None = Field(default=None, description="Video width in pixels")
+    height: int | None = Field(default=None, description="Video height in pixels")
 
     # Result
     result: UploadResult | None = Field(default=None, description="Upload result if successful")

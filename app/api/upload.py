@@ -98,6 +98,8 @@ async def _process_upload_directly(
 
     file_path = None
     temp_file = False
+    thumbnail_path = None
+    temp_thumbnail = False
 
     try:
         # Determine file source
@@ -119,6 +121,15 @@ async def _process_upload_directly(
             db.update_job_status(job.id, "failed", error=error.model_dump())
             return db.get_job(job.id)  # type: ignore
 
+        # Download thumbnail if URL provided
+        if job.thumbnail_url and not job.thumbnail_path:
+            downloaded_thumb, _ = await downloader.download(job.thumbnail_url)
+            if downloaded_thumb:
+                thumbnail_path = downloaded_thumb
+                temp_thumbnail = True
+        elif job.thumbnail_path:
+            thumbnail_path = job.thumbnail_path
+
         # Create Telegram client
         tg_client = TelegramClient(
             bot_token=tenant.bot_token,
@@ -129,19 +140,25 @@ async def _process_upload_directly(
         chat_id = job.chat_id or tenant.default_chat_id
         topic_id = job.topic_id or tenant.default_topic_id
 
-        # Send file
+        # Send file with metadata
         result, error = await tg_client.send_file(
             chat_id=chat_id,
             file_path=file_path,
             caption=job.caption,
             parse_mode=job.parse_mode,
             topic_id=topic_id,
+            thumbnail_path=thumbnail_path,
+            duration=job.duration,
+            width=job.width,
+            height=job.height,
         )
 
-        # Clean up temp file
+        # Clean up temp files
         import os
         if temp_file and file_path and os.path.exists(file_path):
             os.remove(file_path)
+        if temp_thumbnail and thumbnail_path and os.path.exists(thumbnail_path):
+            os.remove(thumbnail_path)
 
         if error:
             db.update_job_status(job.id, "failed", error=error.model_dump())
@@ -185,6 +202,8 @@ async def _process_upload_directly(
 
         if temp_file and file_path and os.path.exists(file_path):
             os.remove(file_path)
+        if temp_thumbnail and thumbnail_path and os.path.exists(thumbnail_path):
+            os.remove(thumbnail_path)
 
         error = ErrorInfo(
             code=ErrorCode.UPLOAD_FAILED,
