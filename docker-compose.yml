@@ -28,7 +28,7 @@ services:
       - APP_NAME=telegram-upload-service
       - DEBUG=${DEBUG:-false}
       - ALLOWED_FILE_DIRS=["/app/data"]
-      - DATABASE_URL=sqlite:///app/data/app.db
+      - DATABASE_URL=sqlite:////app/data/app.db
       - REDIS_URL=redis://redis:6379/0
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
@@ -50,7 +50,7 @@ services:
       - APP_NAME=telegram-upload-service
       - DEBUG=${DEBUG:-false}
       - ALLOWED_FILE_DIRS=["/app/data"]
-      - DATABASE_URL=sqlite:///app/data/app.db
+      - DATABASE_URL=sqlite:////app/data/app.db
       - REDIS_URL=redis://redis:6379/0
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
