@@ -35,7 +35,7 @@ class Settings(BaseSettings):
 
     # Celery
     CELERY_BROKER_URL: str = "redis://localhost:6379/0"
-    CELERY_RESULT_BACKEND: str = "db+sqlite:///data/celery_results.db"
+    CELERY_RESULT_BACKEND: str = "redis://localhost:6379/0"
 
     # Telegram Bot API Server
     TELEGRAM_API_URL: str = "http://localhost:8081"

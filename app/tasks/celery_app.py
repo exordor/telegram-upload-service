@@ -10,7 +10,7 @@ def create_celery_app() -> Celery:
     settings = get_settings()
 
     app = Celery(
-        "telegram_upload_service",
+        "app.tasks",
         broker=settings.CELERY_BROKER_URL,
         backend=settings.CELERY_RESULT_BACKEND,
     )
@@ -36,12 +36,12 @@ def create_celery_app() -> Celery:
         # Result settings
         result_expires=86400,  # Results expire after 24 hours
 
+        # Imports
+        imports=["app.tasks.upload"],
+
         # Beat scheduler (if periodic tasks needed)
         # beat_schedule={},
     )
-
-    # Auto-discover tasks
-    app.autodiscover_tasks(["app.tasks"])
 
     return app
 
