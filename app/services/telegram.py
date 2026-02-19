@@ -34,7 +34,9 @@ class TelegramClient:
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 if files:
-                    response = await client.post(url, data=data, files=files)
+                    # Convert all values to strings for multipart/form-data
+                    form_data = {k: str(v) if v is not None else "" for k, v in (data or {}).items()}
+                    response = await client.post(url, data=form_data, files=files)
                 else:
                     response = await client.post(url, json=data)
 
@@ -364,3 +366,7 @@ def generate_message_link(chat_id: int, message_id: int, username: str | None = 
         "message_link": message_link,
         "public_link": public_link,
     }
+
+# Debug logging patch
+import logging
+_logger = logging.getLogger(__name__)
